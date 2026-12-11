@@ -1,5 +1,9 @@
-import Erdos776.DGH
-import Erdos776.ShadowIdentities
+module
+
+public import Erdos776.DGH
+public import Erdos776.ShadowIdentities
+
+@[expose] public section
 
 open Finset Nat
 open scoped FinsetFamily
@@ -36,24 +40,23 @@ lemma card_filter_compl {n k : ℕ} (hk : k ≤ n) (ℱ : Finset (Finset (Fin n)
   have hinj : Function.Injective (fun A : Finset (Fin n) => univ \ A) := by
     intro A B hab
     have h1 := congrArg (fun S => univ \ S) hab
-    simpa [sdiff_sdiff_eq_self (subset_univ A), sdiff_sdiff_eq_self (subset_univ B)] using h1
+    simpa [Finset.sdiff_sdiff_eq_self (subset_univ A), Finset.sdiff_sdiff_eq_self (subset_univ B)] using h1
   refine Finset.card_bij (fun X _ => univ \ X) ?_ ?_ ?_
   · intro X hX
     obtain ⟨hXimg, hXc⟩ := mem_filter.mp hX
     obtain ⟨A, hA, rfl⟩ := mem_image.mp hXimg
     have hinv : univ \ (univ \ A) = A := Finset.sdiff_sdiff_eq_self (subset_univ A)
-    dsimp only
     rw [hinv]
     refine mem_filter.mpr ⟨hA, ?_⟩
     have hca : (univ \ A).card = n - A.card := by
-      rw [card_sdiff (subset_univ A), Finset.card_univ, Fintype.card_fin]
+      rw [card_sdiff_of_subset (subset_univ A), Finset.card_univ, Fintype.card_fin]
     have hle : A.card ≤ n := by simpa using card_le_univ A
     omega
   · intro X _ Y _ hxy; exact hinj hxy
   · intro A hA
     obtain ⟨hAℱ, hAc⟩ := mem_filter.mp hA
     refine ⟨univ \ A, mem_filter.mpr ⟨mem_image_of_mem _ hAℱ, ?_⟩, Finset.sdiff_sdiff_eq_self (subset_univ A)⟩
-    rw [card_sdiff (subset_univ A), Finset.card_univ, Fintype.card_fin, hAc]; omega
+    rw [card_sdiff_of_subset (subset_univ A), Finset.card_univ, Fintype.card_fin, hAc]; omega
 
 /-- **Lemma 1 (Level Reduction):** For `r ≥ 3` and `n ≥ 5`, any antichain witnessing `IsRGood r n`
 must have occurring set sizes equal to `Icc 2 (n - 2)`. -/
@@ -130,14 +133,14 @@ lemma level_reduction {r n : ℕ} (hr : 3 ≤ r) (hn : 5 ≤ n)
         exact mem_sdiff.mpr ⟨mem_univ x, disjoint_left.mp (hdisj_X A hA hge2) hx⟩
       have hle_nr : A.card ≤ n - r := by
         have h1 := card_le_card hsub_compl
-        rw [card_sdiff (subset_univ X), Finset.card_univ, Fintype.card_fin] at h1
+        rw [card_sdiff_of_subset (subset_univ X), Finset.card_univ, Fintype.card_fin] at h1
         omega
       have hne_nr : A.card ≠ n - r := by
         intro heq
         have hge_r := hGm (n - r) (heq ▸ hk_mem)
         have hXeq : X.card = r := by
           have h1 := card_le_card hsub_compl
-          rw [card_sdiff (subset_univ X), Finset.card_univ, Fintype.card_fin] at h1
+          rw [card_sdiff_of_subset (subset_univ X), Finset.card_univ, Fintype.card_fin] at h1
           omega
         have hsub1 : 𝒢.filter (fun B => B.card = n - r) ⊆ {univ \ X} := by
           intro B hB
@@ -145,7 +148,7 @@ lemma level_reduction {r n : ℕ} (hr : 3 ≤ r) (hn : 5 ≤ n)
           have hBsub : B ⊆ univ \ X := fun x hx =>
             mem_sdiff.mpr ⟨mem_univ x, disjoint_left.mp (hdisj_X B hB𝒢 (by omega)) hx⟩
           have hc_eq : (univ \ X).card = n - r := by
-            rw [card_sdiff (subset_univ X), Finset.card_univ, Fintype.card_fin, hXeq]
+            rw [card_sdiff_of_subset (subset_univ X), Finset.card_univ, Fintype.card_fin, hXeq]
           exact mem_singleton.mpr (eq_of_subset_of_card_le hBsub (by omega))
         have := card_le_card hsub1
         simp at this; omega
@@ -166,9 +169,9 @@ lemma level_reduction {r n : ℕ} (hr : 3 ≤ r) (hn : 5 ≤ n)
       simp only [𝒢, mem_image]
       constructor
       · rintro ⟨_, ⟨A, hA, rfl⟩, rfl⟩
-        exact ⟨A.card, ⟨A, hA, rfl⟩, by rw [card_sdiff (subset_univ A), Finset.card_univ, Fintype.card_fin]⟩
+        exact ⟨A.card, ⟨A, hA, rfl⟩, by rw [card_sdiff_of_subset (subset_univ A), Finset.card_univ, Fintype.card_fin]⟩
       · rintro ⟨_, ⟨A, hA, rfl⟩, rfl⟩
-        exact ⟨univ \ A, ⟨A, hA, rfl⟩, by rw [card_sdiff (subset_univ A), Finset.card_univ, Fintype.card_fin]⟩
+        exact ⟨univ \ A, ⟨A, hA, rfl⟩, by rw [card_sdiff_of_subset (subset_univ A), Finset.card_univ, Fintype.card_fin]⟩
     have hGs : (𝒢.image Finset.card).card = n - 3 := by
       rw [hGimg, Finset.card_image_of_injOn, hsz]
       intro a ha b hb hab

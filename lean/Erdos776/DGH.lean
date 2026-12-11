@@ -1,4 +1,8 @@
-import Erdos776.Cascade
+module
+
+public import Erdos776.Cascade
+
+@[expose] public section
 
 attribute [-instance] instDecidableEqFin
 
@@ -15,19 +19,19 @@ lemma exists_isInitSeg_card (n k m : ℕ) (hm : m ≤ n.choose k) :
   classical
   let U : Finset (Finset (Fin n)) := (univ : Finset (Fin n)).powersetCard k
   have hUcard : U.card = n.choose k := by simp [U]
-  let Uc : Finset (Colex (Fin n)) := U.image Colex.toColex
+  let Uc : Finset (Colex (Finset (Fin n))) := U.image toColex
   have hUccard : Uc.card = n.choose k := by
     rw [card_image_of_injective _ (fun _ _ h => by simpa using h), hUcard]
-  let L : List (Colex (Fin n)) := Uc.sort (· ≤ ·)
+  let L : List (Colex (Finset (Fin n))) := Uc.sort (· ≤ ·)
   have hLlen : L.length = n.choose k := by
     rw [Finset.length_sort, hUccard]
   have hLnodup : L.Nodup := Uc.sort_nodup (· ≤ ·)
-  have hLsorted : L.Pairwise (· ≤ ·) := Uc.sort_sorted (· ≤ ·)
-  let 𝒞c : Finset (Colex (Fin n)) := (L.take m).toFinset
+  have hLsorted : L.Pairwise (· ≤ ·) := Uc.pairwise_sort (· ≤ ·)
+  let 𝒞c : Finset (Colex (Finset (Fin n))) := (L.take m).toFinset
   have htake_nodup : (L.take m).Nodup := hLnodup.sublist (List.take_sublist m L)
   have h𝒞ccard : 𝒞c.card = m := by
     rw [List.toFinset_card_of_nodup htake_nodup, List.length_take, hLlen, Nat.min_eq_left hm]
-  let 𝒞 : Finset (Finset (Fin n)) := 𝒞c.image Colex.ofColex
+  let 𝒞 : Finset (Finset (Fin n)) := 𝒞c.image ofColex
   have h𝒞card : 𝒞.card = m := by
     rw [card_image_of_injective _ (fun _ _ h => by simpa using h), h𝒞ccard]
   refine ⟨𝒞, ⟨?_, ?_⟩, h𝒞card⟩
@@ -39,12 +43,12 @@ lemma exists_isInitSeg_card (n k m : ℕ) (hm : m ≤ n.choose k) :
     exact (mem_powersetCard.mp hBU).2
   · intro A B hA ⟨hBA, hBk⟩
     obtain ⟨cA, hcA, hAeq⟩ := mem_image.mp hA
-    have hcAeq : cA = Colex.toColex A := by rw [← hAeq]
-    subst hcAeq
-    have hAtake : Colex.toColex A ∈ L.take m := List.mem_toFinset.mp hcA
+    have hcAeq : cA = toColex A := congrArg toColex hAeq
+    rw [hcAeq] at hcA
+    have hAtake : toColex A ∈ L.take m := List.mem_toFinset.mp hcA
     have hBU : B ∈ U := mem_powersetCard.mpr ⟨subset_univ B, hBk⟩
-    have hBUc : Colex.toColex B ∈ Uc := mem_image_of_mem _ hBU
-    have hBL : Colex.toColex B ∈ L := (Finset.mem_sort (· ≤ ·)).mpr hBUc
+    have hBUc : toColex B ∈ Uc := mem_image_of_mem _ hBU
+    have hBL : toColex B ∈ L := (Finset.mem_sort (· ≤ ·)).mpr hBUc
     rw [List.mem_iff_getElem] at hAtake hBL
     obtain ⟨i, hi, hLi⟩ := hAtake
     obtain ⟨j, hj, hLj⟩ := hBL
@@ -61,12 +65,12 @@ lemma exists_isInitSeg_card (n k m : ℕ) (hm : m ≤ n.choose k) :
         · have hle := List.pairwise_iff_getElem.mp hLsorted i j hi_lt_L hj hlt'
           rw [hLi, hLj] at hle
           exact not_lt_of_ge hle hBA
-    have hBtake : Colex.toColex B ∈ 𝒞c := by
+    have hBtake : toColex B ∈ 𝒞c := by
       rw [List.mem_toFinset, List.mem_iff_getElem]
       refine ⟨j, ?_, ?_⟩
       · rw [List.length_take]; omega
       · rw [List.getElem_take]; exact hLj
-    exact mem_image.mpr ⟨Colex.toColex B, hBtake, rfl⟩
+    exact mem_image.mpr ⟨toColex B, hBtake, rfl⟩
 
 /-- Exact shadow size of any colex initial segment `𝒞` of `k`-subsets of `Fin n` equals `lowerShadow 𝒞.card k`.
 We prove this by induction on `n`, splitting on membership of `Fin.last n`. -/
@@ -111,7 +115,7 @@ lemma card_shadow_isInitSeg {n k : ℕ} {𝒞 : Finset (Finset (Fin n))}
       let 𝒞₀ : Finset (Finset (Fin (n + 1))) := 𝒞.filter (fun A => Fin.last n ∉ A)
       let 𝒞₁ : Finset (Finset (Fin (n + 1))) := 𝒞.filter (fun A => Fin.last n ∈ A)
       have h𝒞_union : 𝒞₀ ∪ 𝒞₁ = 𝒞 := by
-        simpa [𝒞₀, 𝒞₁, not_not] using filter_union_filter_neg_eq (fun A => Fin.last n ∉ A) 𝒞
+        simpa [𝒞₀, 𝒞₁, not_not] using filter_union_filter_not_eq (fun A => Fin.last n ∉ A) 𝒞
       have h𝒞_disj : Disjoint 𝒞₀ 𝒞₁ := by
         rw [disjoint_left]; intro A h0 h1
         exact (mem_filter.mp h0).2 (mem_filter.mp h1).2
@@ -155,19 +159,19 @@ lemma card_shadow_isInitSeg {n k : ℕ} {𝒞 : Finset (Finset (Fin n))}
         rw [← hdrop_lift1 A hA, ← hdrop_lift1 B hB, hab]
       -- Helper: toColex comparison for Fin.last n
       have hcolex_last : ∀ (X Y : Finset (Fin (n + 1))),
-          Fin.last n ∉ X → Fin.last n ∈ Y → Colex.toColex X < Colex.toColex Y := by
+          Fin.last n ∉ X → Fin.last n ∈ Y → toColex X < toColex Y := by
         intro X Y hX hY
         rw [Colex.toColex_lt_toColex]
         exact ⟨fun h => hX (h ▸ hY), fun a _ _ => ⟨Fin.last n, hY, hX, Fin.le_last a⟩⟩
       have hcolex_lift : ∀ (X Y : Finset (Fin n)),
-          Colex.toColex X < Colex.toColex Y ↔ Colex.toColex (lift X) < Colex.toColex (lift Y) := by
+          toColex X < toColex Y ↔ toColex (lift X) < toColex (lift Y) := by
         intro X Y
         have hsm : StrictMono (Fin.castSucc : Fin n → Fin (n + 1)) := fun _ _ h => h
         simpa [lift, Finset.map_eq_image, emb] using
           (Colex.toColex_image_lt_toColex_image (s := X) (t := Y) hsm).symm
       have hcolex_insert_last : ∀ (X Y : Finset (Fin n)),
-          Colex.toColex X < Colex.toColex Y ↔
-          Colex.toColex (insert (Fin.last n) (lift X)) < Colex.toColex (insert (Fin.last n) (lift Y)) := by
+          toColex X < toColex Y ↔
+          toColex (insert (Fin.last n) (lift X)) < toColex (insert (Fin.last n) (lift Y)) := by
         intro X Y
         rw [hcolex_lift X Y]
         simp only [Colex.toColex_lt_toColex, mem_insert]
@@ -202,7 +206,7 @@ lemma card_shadow_isInitSeg {n k : ℕ} {𝒞 : Finset (Finset (Fin n))}
           · intro X Y hX ⟨hYX, hYcard⟩
             obtain ⟨A, hA, rfl⟩ := mem_image.mp hX
             have hA𝒞 : A ∈ 𝒞 := (mem_filter.mp hA).1
-            have hlt : Colex.toColex (lift Y) < Colex.toColex A := by
+            have hlt : toColex (lift Y) < toColex A := by
               rw [← hdrop_lift0 A hA]; exact (hcolex_lift Y (drop A)).mp hYX
             have hliftY_card : (lift Y).card = k' + 1 := by rw [card_map]; exact hYcard
             have hliftY_mem : lift Y ∈ 𝒞 := h𝒞.2 hA𝒞 ⟨hlt, hliftY_card⟩
@@ -262,7 +266,7 @@ lemma card_shadow_isInitSeg {n k : ℕ} {𝒞 : Finset (Finset (Fin n))}
             exact hAc
           · rintro ⟨X, hXc, rfl⟩
             have hnot : Fin.last n ∉ lift X := by simp [lift, emb, Fin.castSucc_ne_last]
-            have hlt : Colex.toColex (lift X) < Colex.toColex B₁ := hcolex_last _ _ hnot hB₁last
+            have hlt : toColex (lift X) < toColex B₁ := hcolex_last _ _ hnot hB₁last
             exact ⟨h𝒞.2 hB₁𝒞 ⟨hlt, by rw [card_map]; exact hXc⟩, hnot⟩
         have h𝒞₀_card : 𝒞₀.card = n.choose (k' + 1) := by
           rw [h𝒞₀_full, card_image_of_injective _ lift_inj, card_powersetCard, Finset.card_univ, Fintype.card_fin]
@@ -277,7 +281,7 @@ lemma card_shadow_isInitSeg {n k : ℕ} {𝒞 : Finset (Finset (Fin n))}
           · intro X Y hX ⟨hYX, hYc⟩
             obtain ⟨A, hA, rfl⟩ := mem_image.mp hX
             have hA𝒞 : A ∈ 𝒞 := (mem_filter.mp hA).1
-            have hlt : Colex.toColex (insert (Fin.last n) (lift Y)) < Colex.toColex A := by
+            have hlt : toColex (insert (Fin.last n) (lift Y)) < toColex A := by
               rw [← hdrop_lift1 A hA]; exact (hcolex_insert_last Y (drop A)).mp hYX
             have hins_card : (insert (Fin.last n) (lift Y)).card = k' + 1 := by
               rw [card_insert_of_notMem (by simp [lift, emb, Fin.castSucc_ne_last]), card_map, hYc]
@@ -583,7 +587,7 @@ theorem dgh_sufficient {n : ℕ} {f : ℕ → ℕ}
     | zero =>
       -- B ∈ 𝒮 (k₁ + 1), A ⊆ B, A.card = k₁, B.card = k₁ + 1 => A = B.erase a ∈ ∂ (𝒮 (k₁ + 1))!
       have hBc : B.card = k₁ + 1 := (h𝒮seg (k₁ + 1) hk₂).1 hB
-      have hdiff_card : (B \ A).card = 1 := by rw [card_sdiff hAB, hBc, hAc]; omega
+      have hdiff_card : (B \ A).card = 1 := by rw [card_sdiff_of_subset hAB, hBc, hAc]; omega
       obtain ⟨a, ha⟩ := card_eq_one.mp hdiff_card
       have haB : a ∈ B := (mem_sdiff.mp (ha ▸ mem_singleton_self a)).1
       have haA : a ∉ A := (mem_sdiff.mp (ha ▸ mem_singleton_self a)).2
@@ -603,7 +607,7 @@ theorem dgh_sufficient {n : ℕ} {f : ℕ → ℕ}
       -- Pick any a ∈ B \ A; then B.erase a ∈ ∂ (𝒮 (k₁ + 1 + d + 1)) ⊆ 𝒮 (k₁ + 1 + d), and A ⊆ B.erase a!
       have hBc : B.card = k₁ + 1 + (d + 1) := (h𝒮seg (k₁ + 1 + (d + 1)) hk₂).1 hB
       have hne : (B \ A).Nonempty := by
-        rw [← Finset.card_pos, card_sdiff hAB, hBc, hAc]; omega
+        rw [← Finset.card_pos, card_sdiff_of_subset hAB, hBc, hAc]; omega
       obtain ⟨a, ha⟩ := hne
       have haB : a ∈ B := (mem_sdiff.mp ha).1
       have haA : a ∉ A := (mem_sdiff.mp ha).2
@@ -617,7 +621,7 @@ theorem dgh_sufficient {n : ℕ} {f : ℕ → ℕ}
     intro k hk
     unfold level
     split_ifs with hlt heq
-    · rw [card_sdiff (hshad_sub k hlt), h𝒮card k hk,
+    · rw [card_sdiff_of_subset (hshad_sub k hlt), h𝒮card k hk,
           card_shadow_isInitSeg (h𝒮seg (k + 1) (by omega)), h𝒮card (k + 1) (by omega),
           shadowRec_step n f hlt]
       omega

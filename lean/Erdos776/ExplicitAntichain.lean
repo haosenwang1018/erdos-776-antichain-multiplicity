@@ -1,8 +1,12 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Order.Antichain
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Order.Antichain
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open Finset Nat
 
@@ -135,7 +139,7 @@ theorem explicit_antichain_inner (m r : ℕ) (hm : 18 ≤ m)
       rw [card_erase_of_mem (mem_univ last), Finset.card_univ, Fintype.card_fin]
     have hcard_er : (A.erase last).card = A.card - 1 := card_erase_of_mem hlast
     have hA_pos : 1 ≤ A.card := card_pos.mpr ⟨last, hlast⟩
-    rw [card_sdiff hsub, hcard_base, hcard_er]; omega
+    rw [card_sdiff_of_subset hsub, hcard_base, hcard_er]; omega
   have hcomp_inj : Set.InjOn comp (lowFam : Set (Finset (Fin m))) := by
     intro A hA B hB hab
     simp only [mem_coe, lowFam, mem_biUnion] at hA hB
@@ -146,7 +150,7 @@ theorem explicit_antichain_inner (m r : ℕ) (hm : 18 ≤ m)
     have hsubA : A.erase last ⊆ base := fun x hx => mem_erase.mpr ⟨(mem_erase.mp hx).1, mem_univ x⟩
     have hsubB : B.erase last ⊆ base := fun x hx => mem_erase.mpr ⟨(mem_erase.mp hx).1, mem_univ x⟩
     have her : A.erase last = B.erase last := by
-      rw [← sdiff_sdiff_eq_self hsubA, ← sdiff_sdiff_eq_self hsubB]
+      rw [← Finset.sdiff_sdiff_eq_self hsubA, ← Finset.sdiff_sdiff_eq_self hsubB]
       exact congrArg (fun X => base \ X) hab
     rw [← insert_erase hAlast, ← insert_erase hBlast, her]
   -- Upper half is also an antichain!

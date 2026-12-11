@@ -1,7 +1,11 @@
-import Erdos776.DGH
-import Erdos776.ShadowIdentities
-import Erdos776.ExplicitAntichain
-import Erdos776.LowerBound
+module
+
+public import Erdos776.DGH
+public import Erdos776.ShadowIdentities
+public import Erdos776.ExplicitAntichain
+public import Erdos776.LowerBound
+
+@[expose] public section
 
 attribute [-instance] instDecidableEqFin
 
@@ -819,7 +823,7 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
       have hAc := (mem_filter.mp hA).2
       have hnot : last ∉ A.map emb := by
         intro h; obtain ⟨y, _, hy⟩ := mem_map.mp h
-        have := congrArg Fin.val hy; simp [last, emb] at this; omega
+        have heq : r + y.val = n - 1 := congrArg Fin.val hy; omega
       rw [card_insert_of_notMem hnot, card_map]; omega
   have hlow_anti : IsAntichain (· ⊆ ·) (lowFam : Set (Finset (Fin n))) := by
     intro X hX Y hY hne hsub
@@ -838,14 +842,14 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
       rcases mem_insert.mp hx with h1 | h2
       · have := congrArg Fin.val h1; simp [last] at this; omega
       · obtain ⟨y, _, hy⟩ := mem_map.mp h2
-        have := congrArg Fin.val hy; simp [emb] at this; omega
+        have heq : r + y.val = x.val := congrArg Fin.val hy; omega
     · -- X ∈ lowRest (card ≥ 3), Y ∈ low2 (card = 2): impossible!
       obtain ⟨A, hA, rfl⟩ := mem_image.mp hXR
       obtain ⟨y, _, rfl⟩ := mem_image.mp hY2
       have hAc := (mem_filter.mp hA).2
       have hnot : last ∉ A.map emb := by
         intro h; obtain ⟨z, _, hz⟩ := mem_map.mp h
-        have := congrArg Fin.val hz; simp [last, emb] at this; omega
+        have heq : r + z.val = n - 1 := congrArg Fin.val hz; omega
       have hny : last ≠ (⟨y.val, by omega⟩ : Fin n) := by
         intro h; have := congrArg Fin.val h; simp [last] at this; omega
       have := card_le_card hsub
@@ -856,7 +860,7 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
         intro x hx
         have hmx : emb x ∈ insert last (B.map emb) := hsub (mem_insert_of_mem (mem_map_of_mem emb hx))
         rcases mem_insert.mp hmx with h1 | h2
-        · have := congrArg Fin.val h1; simp [last, emb] at this; omega
+        · have heq : r + x.val = n - 1 := congrArg Fin.val h1; omega
         · exact (mem_map' emb).mp h2
       have hAB_ne : A ≠ B := fun h => hne (by rw [h])
       exact hGanti (mem_filter.mp hA).1 (mem_filter.mp hB).1 hAB_ne hAB
@@ -868,7 +872,7 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
       rw [card_erase_of_mem (mem_univ last), Finset.card_univ, Fintype.card_fin]
     have hce : (S.erase last).card = S.card - 1 := card_erase_of_mem hlast
     have hpos : 1 ≤ S.card := Finset.card_pos.mpr ⟨last, hlast⟩
-    rw [card_sdiff hsub, hcb, hce]; omega
+    rw [card_sdiff_of_subset hsub, hcb, hce]; omega
   have hcomp_inj : Set.InjOn comp (lowFam : Set (Finset (Fin n))) := by
     intro A hA B hB hab
     have hAl := hlow_last A hA
@@ -935,7 +939,7 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
         obtain ⟨hA𝒢, hAc⟩ := mem_filter.mp hA
         have hnot : last ∉ A.map emb := by
           intro h; obtain ⟨y, _, hy⟩ := mem_map.mp h
-          have := congrArg Fin.val hy; simp [last, emb] at this; omega
+          have heq : r + y.val = n - 1 := congrArg Fin.val hy; omega
         refine mem_filter.mpr ⟨mem_union_right _ (mem_image_of_mem _ (mem_filter.mpr ⟨hA𝒢, by omega⟩)), ?_⟩
         rw [card_insert_of_notMem hnot, card_map, hAc]; omega
       have hinj : Set.InjOn (fun A : Finset (Fin (r + 5)) => insert last (A.map emb))
@@ -947,12 +951,12 @@ lemma good_of_bSeq_le (r n : ℕ) (hr : 4 ≤ r) (hn : n = 2 * r + 6 ∨ n = 2 *
         · intro hx
           have hm : emb x ∈ insert last (B.map emb) := hab ▸ mem_insert_of_mem (mem_map_of_mem emb hx)
           rcases mem_insert.mp hm with h1 | h2
-          · have := congrArg Fin.val h1; simp [last, emb] at this; omega
+          · have heq : r + x.val = n - 1 := congrArg Fin.val h1; omega
           · exact (mem_map' emb).mp h2
         · intro hx
           have hm : emb x ∈ insert last (A.map emb) := hab.symm ▸ mem_insert_of_mem (mem_map_of_mem emb hx)
           rcases mem_insert.mp hm with h1 | h2
-          · have := congrArg Fin.val h1; simp [last, emb] at this; omega
+          · have heq : r + x.val = n - 1 := congrArg Fin.val h1; omega
           · exact (mem_map' emb).mp h2
       have hGkm : Gk.card = r := by
         have := hGprof (k - 1) (by omega)

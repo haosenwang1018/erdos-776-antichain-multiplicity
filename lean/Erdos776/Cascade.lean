@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SetFamily.KruskalKatona
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.SetFamily.KruskalKatona
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open Finset Nat
 open scoped FinsetFamily

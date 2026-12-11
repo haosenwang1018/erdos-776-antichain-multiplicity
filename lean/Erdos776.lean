@@ -1,9 +1,13 @@
-import Erdos776.Cascade
-import Erdos776.DGH
-import Erdos776.ShadowIdentities
-import Erdos776.ExplicitAntichain
-import Erdos776.LowerBound
-import Erdos776.UpperBound
+module
+
+public import Erdos776.Cascade
+public import Erdos776.DGH
+public import Erdos776.ShadowIdentities
+public import Erdos776.ExplicitAntichain
+public import Erdos776.LowerBound
+public import Erdos776.UpperBound
+
+@[expose] public section
 
 attribute [-instance] instDecidableEqFin
 

@@ -1,4 +1,8 @@
-import Erdos776.Cascade
+module
+
+public import Erdos776.Cascade
+
+@[expose] public section
 
 open Nat
 
@@ -291,7 +295,7 @@ lemma aSeq_six_ge (r : ℕ) (hr : 23 ≤ r) :
       (r - 4).choose (j - 3) + (r - 5).choose (j - 4) + (r - 6).choose (j - 5) ≤ aSeq r j := by
     intro d
     induction d with
-    | zero => intro _; simpa using aSeq_rm2_ge r (by omega)
+    | zero => intro _; simpa only [Nat.sub_zero, Nat.sub_sub] using aSeq_rm2_ge r (by omega)
     | succ d ih =>
       intro hd
       have hprev := ih (by omega)
